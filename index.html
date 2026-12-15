@@ -39,7 +39,9 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .seg button[aria-pressed="true"]::before{content:"✓ "}
 .seg button:disabled{color:var(--text-muted);cursor:not-allowed}
 .group{display:flex;flex-direction:column;gap:8px}
-.group > span{font-size:14px;line-height:20px;color:var(--muted);font-weight:600}
+.group > span,.group > label{font-size:14px;line-height:20px;color:var(--muted);font-weight:600}
+.input{height:48px;width:100%;max-width:240px;min-width:0;border:1px solid var(--control);border-radius:var(--r-md);padding:0 14px;font:inherit;background:var(--paper);color:var(--ink)}
+.input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
 /* 필터: 미리보기는 CSS, 결과물은 같은 값의 픽셀 연산 */
 [data-filter="bright"] .fx{filter:brightness(1.13) saturate(1.05) contrast(.95)}
@@ -62,7 +64,11 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   grid-template-columns:minmax(0,1fr) 164px;grid-template-areas:"preview strip" "controls controls"}
 .preview{grid-area:preview;aspect-ratio:var(--cell,4/3);width:100%;max-width:max(220px,calc((100dvh - 300px)*var(--cell,1.3333)));justify-self:center;background:var(--camera);border-radius:var(--r-lg);overflow:hidden;align-self:start;user-select:none}
 .preview video,.preview canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.preview video{transform:scaleX(-1)}
+.preview video{inset:auto;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.zoom{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:2;display:flex;gap:2px;padding:4px;border-radius:9999px;background:rgba(22,22,22,.64)}
+.zoom button{border:0;background:transparent;color:#fff;min-width:48px;height:40px;padding:0 6px;border-radius:9999px;font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
+.zoom button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+.zoom button:focus-visible{outline-color:#fff}
 .preview.clickable{cursor:pointer}
 .count{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-variant-numeric:tabular-nums;font-size:clamp(96px,28vw,200px);line-height:1;color:#fff;text-shadow:0 4px 28px rgba(0,0,0,.55);pointer-events:none;z-index:2}
 .badge{position:absolute;left:12px;top:12px;z-index:2;background:rgba(22,22,22,.76);color:#fff;font-size:14px;line-height:20px;font-weight:600;padding:4px 12px;border-radius:9999px}
@@ -76,8 +82,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
 .strip{grid-area:strip;list-style:none;margin:0;padding:10px 10px 34px;background:var(--frame,#fff);transition:background .15s;display:grid;gap:8px;align-content:start;align-self:start;border:1px solid var(--line)}
 .slot{aspect-ratio:var(--cell,4/3);background:var(--surface-muted);overflow:hidden;display:grid;place-items:center;font-weight:600;font-size:14px;color:var(--muted);outline:0 solid var(--strong)}
-.slot canvas,.slot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.slot video{transform:scaleX(-1)}
+.slot canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @media (min-width:721px) and (min-height:541px){.strip[data-layout="grid"]{grid-template-columns:1fr 1fr}}
 .slot.next{outline-width:2px;color:var(--strong)}
 
@@ -159,10 +164,17 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   <!-- 촬영 -->
   <section id="shoot" hidden>
     <div class="preview tint" id="preview">
-      <video class="fx" id="video" playsinline muted autoplay></video>
+      <video id="video" playsinline muted autoplay></video>
+      <canvas class="fx" id="view" width="800" height="600"></canvas>
       <canvas class="fx" id="still" width="800" height="600" hidden></canvas>
       <div class="badge" id="badge"></div>
       <div class="count" id="count" aria-live="assertive"></div>
+      <div class="zoom" id="zoom" role="group" aria-label="카메라 확대·축소">
+        <button type="button" data-zoom="0.3">0.3x</button>
+        <button type="button" data-zoom="0.5">0.5x</button>
+        <button type="button" data-zoom="1">1.0x</button>
+        <button type="button" data-zoom="1.2">1.2x</button>
+      </div>
       <div class="flash" id="flash"></div>
       <div class="cam-msg" id="camMsg" hidden>
         <p id="camText"></p>
@@ -215,9 +227,13 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
           <button type="button" data-frame="black" style="--c:#222222;--k:#fff" aria-label="검정"></button>
           <button type="button" data-frame="pink" style="--c:#FF8EA2" aria-label="핑크"></button>
           <button type="button" data-frame="coral" style="--c:#F7A093" aria-label="코랄"></button>
-          <button type="button" data-frame="gold" style="--c:#DBA563" aria-label="골드"></button>
+          <button type="button" data-frame="gold" style="--c:#FFEFA6" aria-label="노랑"></button>
           <button type="button" data-frame="blue" style="--c:#6E8CB1" aria-label="블루"></button>
         </div>
+      </div>
+      <div class="group">
+        <label for="captionA">프레임 문구</label>
+        <input class="input" id="captionA" data-caption type="text" maxlength="20" value="네컷사진" autocomplete="off">
       </div>
       <div class="action">
         <span class="progress" id="progress">1 / 4</span>
@@ -257,9 +273,13 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
           <button type="button" data-frame="black" style="--c:#222222;--k:#fff" aria-label="검정"></button>
           <button type="button" data-frame="pink" style="--c:#FF8EA2" aria-label="핑크"></button>
           <button type="button" data-frame="coral" style="--c:#F7A093" aria-label="코랄"></button>
-          <button type="button" data-frame="gold" style="--c:#DBA563" aria-label="골드"></button>
+          <button type="button" data-frame="gold" style="--c:#FFEFA6" aria-label="노랑"></button>
           <button type="button" data-frame="blue" style="--c:#6E8CB1" aria-label="블루"></button>
         </div>
+      </div>
+      <div class="group">
+        <label for="captionB">프레임 문구</label>
+        <input class="input" id="captionB" data-caption type="text" maxlength="20" value="네컷사진" autocomplete="off">
       </div>
       <div class="row">
         <button class="btn primary" id="save" type="button">사진 저장하기</button>
@@ -291,15 +311,15 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     bright: { b: 1.13, s: 1.05, c: 0.95, tint: [255, 240, 246, 0.1] },
     mono: { s: 0, c: 1.1 }
   };
-  const FRAMES = { white: ['#FFFFFF', '#222222'], black: ['#222222', '#FFFFFF'], pink: ['#FF8EA2', '#222222'], coral: ['#F7A093', '#222222'], gold: ['#DBA563', '#222222'], blue: ['#6E8CB1', '#222222'] };
-  const S = { layout: 'strip', frame: 'white', mode: 'timer', secs: 5, filter: 'original', photos: [null, null, null, null], retake: null,
+  const FRAMES = { white: ['#FFFFFF', '#222222'], black: ['#222222', '#FFFFFF'], pink: ['#FF8EA2', '#222222'], coral: ['#F7A093', '#222222'], gold: ['#FFEFA6', '#222222'], blue: ['#6E8CB1', '#222222'] };
+  const S = { zoom: 1, zooms: [1, 1, 1, 1], caption: '네컷사진', layout: 'strip', frame: 'white', mode: 'timer', secs: 5, filter: 'original', photos: [null, null, null, null], retake: null,
     phase: 'idle', remaining: 0, timer: null, stream: null, saved: true, shotAt: null, audio: null, confirmRestart: false };
 
-  const video = $('video'), still = $('still'), preview = $('preview'), sheet = $('sheet');
+  const video = $('video'), view = $('view'), still = $('still'), preview = $('preview'), sheet = $('sheet');
   const slots = [...document.querySelectorAll('.slot')];
   // 다음에 찍을 칸 안에도 카메라 화면을 실시간으로 띄운다
-  const live = document.createElement('video');
-  live.className = 'fx'; live.muted = true; live.playsInline = true; live.autoplay = true; live.setAttribute('playsinline', '');
+  const live = document.createElement('canvas');
+  live.className = 'fx';
 
   const target = () => S.retake !== null ? S.retake : S.photos.findIndex(p => !p);
   const pad = n => String(n).padStart(2, '0');
@@ -337,7 +357,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return camError(window.isSecureContext ? 'other' : 'insecure');
     try {
       const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
-      S.stream = st; video.srcObject = st; live.srcObject = st;
+      S.stream = st; video.srcObject = st;
       st.getVideoTracks().forEach(t => t.addEventListener('ended', () => camError('busy')));
       await video.play().catch(() => {});
     } catch (e) {
@@ -357,10 +377,36 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     const x = c.getContext('2d'); x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(video, 0, 0, c.width, c.height);
     return c;
   }
-  function drawCover(x, src, dx, dy, dw, dh) {
-    let sw = src.width, sh = src.height;
-    if (sw / sh > dw / dh) sw = sh * dw / dh; else sh = sw * dh / dw;
-    x.drawImage(src, (src.width - sw) / 2, (src.height - sh) / 2, sw, sh, dx, dy, dw, dh);
+  // 가운데 맞춰 채우기 + 디지털 줌. 1배 미만이면 화면이 작아지고 남는 자리는 같은 화면을 흐리게 깔아 채운다
+  const tiny = document.createElement('canvas');
+  function drawCover(x, src, dx, dy, dw, dh, z = 1, mirror = false) {
+    const sw = src.videoWidth || src.width, sh = src.videoHeight || src.height;
+    const k = Math.max(dw / sw, dh / sh), w = sw * k * z, h = sh * k * z;
+    x.save(); x.beginPath(); x.rect(dx, dy, dw, dh); x.clip();
+    if (mirror) { x.translate(2 * dx + dw, 0); x.scale(-1, 1); }
+    if (z < 1) {
+      tiny.width = 20; tiny.height = Math.max(2, Math.round(20 * dh / dw));
+      const k2 = Math.max(tiny.width / sw, tiny.height / sh);
+      tiny.getContext('2d').drawImage(src, (tiny.width - sw * k2) / 2, (tiny.height - sh * k2) / 2, sw * k2, sh * k2);
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(tiny, dx, dy, dw, dh);
+      x.fillStyle = 'rgba(22,22,22,.28)'; x.fillRect(dx, dy, dw, dh);
+    }
+    x.drawImage(src, dx + (dw - w) / 2, dy + (dh - h) / 2, w, h);
+    x.restore();
+  }
+  // 미리보기는 캔버스에 직접 그려서 찍히는 결과와 똑같이 보이게 한다
+  function paint() {
+    requestAnimationFrame(paint);
+    if (!S.stream || $('shoot').hidden || !video.videoWidth) return;
+    const L = LAYOUTS[S.layout];
+    if (view.width !== L.cw || view.height !== L.ch) { view.width = L.cw; view.height = L.ch; }
+    drawCover(view.getContext('2d'), video, 0, 0, L.cw, L.ch, S.zoom, true);
+    if (live.isConnected) {
+      const w = 240, h = Math.round(240 / L.ar);
+      if (live.width !== w || live.height !== h) { live.width = w; live.height = h; }
+      live.getContext('2d').drawImage(view, 0, 0, w, h);
+    }
   }
   function stopTimer() { clearTimeout(S.timer); S.timer = null; }
   function startCountdown() { S.phase = 'counting'; S.remaining = S.secs; tick(); }
@@ -378,11 +424,11 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     place(i, grabFrame());
   }
   function place(i, c) {
-    S.photos[i] = c; S.saved = false; S.shotAt = new Date(); S.retake = null;
+    S.photos[i] = c; S.zooms[i] = S.zoom; S.saved = false; S.shotAt = new Date(); S.retake = null;
     const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
     beep(990, 0.14);
     drawSlot(i);
-    const L = LAYOUTS[S.layout]; still.width = L.cw; still.height = L.ch; drawCover(still.getContext('2d'), c, 0, 0, L.cw, L.ch); still.hidden = false;
+    const L = LAYOUTS[S.layout]; still.width = L.cw; still.height = L.ch; drawCover(still.getContext('2d'), c, 0, 0, L.cw, L.ch, S.zooms[i]); still.hidden = false;
     const full = S.photos.every(Boolean);
     S.phase = 'review'; render();
     stopTimer();
@@ -396,7 +442,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   }
   function drawSlot(i) {
     const cv = slots[i].querySelector('canvas');
-    if (S.photos[i]) { cv.width = 240; cv.height = Math.round(240 / LAYOUTS[S.layout].ar); drawCover(cv.getContext('2d'), S.photos[i], 0, 0, cv.width, cv.height); cv.hidden = false; }
+    if (S.photos[i]) { cv.width = 240; cv.height = Math.round(240 / LAYOUTS[S.layout].ar); drawCover(cv.getContext('2d'), S.photos[i], 0, 0, cv.width, cv.height, S.zooms[i]); cv.hidden = false; }
     else cv.hidden = true;
   }
   function onMain() {
@@ -417,6 +463,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     document.body.style.setProperty('--sheet-ar', gg.W / gg.H);
     document.body.style.setProperty('--sheet-max', LL.max + 'px');
     $('strip').dataset.layout = S.layout;
+    document.querySelectorAll('[data-zoom]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.zoom === S.zoom));
+    $('zoom').hidden = noCam;
     document.querySelectorAll('[data-layout]:not(ol)').forEach(b => { b.setAttribute('aria-pressed', b.dataset.layout === S.layout); b.disabled = busy; });
     document.body.style.setProperty('--frame', FRAMES[S.frame][0]);
     document.querySelectorAll('[data-frame]').forEach(b => b.setAttribute('aria-pressed', b.dataset.frame === S.frame));
@@ -428,7 +476,6 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     slots.forEach((s, k) => s.classList.toggle('next', k === i && S.phase !== 'review'));
     if (S.stream && i >= 0 && S.phase !== 'review') {
       if (live.parentNode !== slots[i]) slots[i].appendChild(live);
-      if (live.paused) live.play().catch(() => {});
     } else live.remove();
     $('progress').textContent = i < 0 ? '4 / 4' : (i + 1) + ' / 4';
     $('badge').textContent = S.retake !== null ? (S.retake + 1) + '번 컷 다시 찍기' : i < 0 ? '' : (i + 1) + '번째 컷';
@@ -471,12 +518,14 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     x.fillStyle = bg; x.fillRect(0, 0, g.W, g.H);
     g.cells.forEach((c, i) => {
       const p = S.photos[i]; if (!p) return;
-      drawCover(x, p, c.x, c.y, c.w, c.h);
+      drawCover(x, p, c.x, c.y, c.w, c.h, S.zooms[i]);
       if (S.filter !== 'original') { const d = x.getImageData(c.x, c.y, c.w, c.h); applyFilter(d.data, f); x.putImageData(d, c.x, c.y); }
     });
     const d = S.shotAt || new Date(), date = d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate());
     const F = ' "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
     x.fillStyle = fg; x.textBaseline = 'middle';
+    const cap = S.caption.trim();
+    const fit = (t, size, max) => { do { x.font = '700 ' + size + 'px' + F; size -= 2; } while (x.measureText(t).width > max && size > 14); };
     if (S.layout === 'grid') {
       // 필름 밀착 인화 느낌: 컷 번호와 삼각 표시, 서비스 이름, 날짜
       const mark = (tx, ty, n) => { x.beginPath(); x.moveTo(tx, ty - 8); x.lineTo(tx + 15, ty); x.lineTo(tx, ty + 8); x.fill(); x.fillText(n, tx + 24, ty + 1); };
@@ -486,10 +535,10 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       x.fillText('FOUR CUT FILM', c0, yb);
       x.textAlign = 'center'; x.fillText(date, g.W / 2, yb);
       x.textAlign = 'right'; x.fillText('4 / 4', g.W - g.m, yb);
-      x.font = '700 46px' + F; x.fillText('네컷사진', g.W - g.m, g.top / 2);
+      if (cap) { fit(cap, 46, g.cells[1].w - 110); x.fillText(cap, g.W - g.m, g.top / 2); }
     } else {
       x.textAlign = 'center';
-      x.font = '700 44px' + F; x.fillText('네컷사진', g.W / 2, g.H - g.foot + 38);
+      if (cap) { fit(cap, 44, g.W - 2 * g.m); x.fillText(cap, g.W / 2, g.H - g.foot + 38); }
       x.font = '500 28px' + F; x.fillText(date, g.W / 2, g.H - g.foot + 86);
     }
     g.cells.forEach((c, i) => { retakes[i].style.cssText = 'left:' + (c.x / g.W * 100) + '%;width:' + (c.w / g.W * 100) + '%;top:' + (c.y / g.H * 100) + '%;height:' + (c.h / g.H * 100) + '%'; });
@@ -521,7 +570,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   $('retry').addEventListener('click', startCamera);
   $('main').addEventListener('click', onMain);
   preview.addEventListener('click', e => {
-    if (e.target.closest('.cam-msg')) return;
+    if (e.target.closest('.cam-msg,.zoom')) return;
     if (S.stream && S.mode === 'click' && S.phase === 'idle') { ensureAudio(); capture(); }
   });
   document.addEventListener('keydown', e => {
@@ -532,6 +581,12 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { stopTimer(); S.phase = 'idle'; S.mode = b.dataset.mode; render(); }));
   document.querySelectorAll('[data-secs]').forEach(b => b.addEventListener('click', () => { stopTimer(); S.phase = 'idle'; S.secs = +b.dataset.secs; render(); }));
   document.querySelectorAll('[data-layout]:not(ol)').forEach(b => b.addEventListener('click', () => { S.layout = b.dataset.layout; still.hidden = true; render(); slots.forEach((_, i) => drawSlot(i)); if (!$('result').hidden) compose(); }));
+  document.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => { S.zoom = +b.dataset.zoom; render(); }));
+  document.querySelectorAll('[data-caption]').forEach(inp => inp.addEventListener('input', () => {
+    S.caption = inp.value;
+    document.querySelectorAll('[data-caption]').forEach(o => { if (o !== inp) o.value = inp.value; });
+    if (!$('result').hidden) compose();
+  }));
   document.querySelectorAll('[data-frame]').forEach(b => b.addEventListener('click', () => { S.frame = b.dataset.frame; render(); if (!$('result').hidden) compose(); }));
   document.querySelectorAll('[data-filter-btn]').forEach(b => b.addEventListener('click', () => { S.filter = b.dataset.filterBtn; render(); if (!$('result').hidden) compose(); }));
   $('save').addEventListener('click', async () => {
@@ -562,6 +617,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   window.addEventListener('beforeunload', e => { if (!S.saved && S.photos.some(Boolean)) { e.preventDefault(); e.returnValue = ''; } });
 
   render();
+  paint();
 })();
 </script>
 </body>
