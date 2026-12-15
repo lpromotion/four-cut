@@ -356,8 +356,13 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     $('camMsg').hidden = true;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return camError(window.isSecureContext ? 'other' : 'insecure');
     try {
-      const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1440 }, aspectRatio: { ideal: 4 / 3 } }, audio: false });
       S.stream = st; video.srcObject = st;
+      // 기기가 하드웨어 줌을 지원하면 가장 넓은 화각으로 맞춘다
+      try {
+        const tr = st.getVideoTracks()[0], caps = tr.getCapabilities ? tr.getCapabilities() : null;
+        if (caps && caps.zoom && typeof caps.zoom.min === 'number') tr.applyConstraints({ advanced: [{ zoom: caps.zoom.min }] }).catch(() => {});
+      } catch (e) {}
       st.getVideoTracks().forEach(t => t.addEventListener('ended', () => camError('busy')));
       await video.play().catch(() => {});
     } catch (e) {
@@ -378,6 +383,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     return c;
   }
   // 가운데 맞춰 채우기 + 디지털 줌. 1배 미만이면 화면이 작아지고 남는 자리는 같은 화면을 흐리게 깔아 채운다
+  // 0.3x가 카메라가 낼 수 있는 가장 넓은 화면(센서 전체)이고, 배율이 오를수록 가운데를 확대한다. 어느 배율이든 화면을 가득 채운다
+  const ZF = { 0.3: 1, 0.5: 1.25, 1: 1.7, 1.2: 2.05 };
   const tiny = document.createElement('canvas');
   function drawCover(x, src, dx, dy, dw, dh, z = 1, mirror = false) {
     const sw = src.videoWidth || src.width, sh = src.videoHeight || src.height;
@@ -401,7 +408,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     if (!S.stream || $('shoot').hidden || !video.videoWidth) return;
     const L = LAYOUTS[S.layout];
     if (view.width !== L.cw || view.height !== L.ch) { view.width = L.cw; view.height = L.ch; }
-    drawCover(view.getContext('2d'), video, 0, 0, L.cw, L.ch, S.zoom, true);
+    drawCover(view.getContext('2d'), video, 0, 0, L.cw, L.ch, ZF[S.zoom], true);
     if (live.isConnected) {
       const w = 240, h = Math.round(240 / L.ar);
       if (live.width !== w || live.height !== h) { live.width = w; live.height = h; }
@@ -424,7 +431,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     place(i, grabFrame());
   }
   function place(i, c) {
-    S.photos[i] = c; S.zooms[i] = S.zoom; S.saved = false; S.shotAt = new Date(); S.retake = null;
+    S.photos[i] = c; S.zooms[i] = ZF[S.zoom]; S.saved = false; S.shotAt = new Date(); S.retake = null;
     const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
     beep(990, 0.14);
     drawSlot(i);
