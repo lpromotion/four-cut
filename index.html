@@ -42,10 +42,10 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .group > span{font-size:14px;line-height:20px;color:var(--muted);font-weight:600}
 
 /* 필터: 미리보기는 CSS, 결과물은 같은 값의 픽셀 연산 */
-[data-filter="bright"] .fx{filter:brightness(1.1) saturate(1.15) contrast(.95)}
+[data-filter="bright"] .fx{filter:brightness(1.13) saturate(1.05) contrast(.95)}
 [data-filter="mono"] .fx{filter:saturate(0) contrast(1.1)}
 .tint{position:relative}
-[data-filter="bright"] .tint::after{content:"";position:absolute;inset:0;background:rgba(255,186,140,.07);pointer-events:none}
+[data-filter="bright"] .tint::after{content:"";position:absolute;inset:0;background:rgba(255,240,246,.1);pointer-events:none}
 
 /* 시작 화면 */
 #start{width:100%;max-width:1000px;flex:1;display:grid;grid-template-columns:1fr auto;gap:48px;align-items:center;padding:24px 0}
@@ -60,7 +60,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 /* 촬영 화면 */
 #shoot{width:100%;max-width:clamp(560px,calc((100dvh - 300px)*4/3 + 190px),1000px);display:grid;gap:16px;
   grid-template-columns:minmax(0,1fr) 164px;grid-template-areas:"preview strip" "controls controls"}
-.preview{grid-area:preview;aspect-ratio:4/3;background:var(--camera);border-radius:var(--r-lg);overflow:hidden;align-self:start;user-select:none}
+.preview{grid-area:preview;aspect-ratio:var(--cell,4/3);width:100%;max-width:max(220px,calc((100dvh - 300px)*var(--cell,1.3333)));justify-self:center;background:var(--camera);border-radius:var(--r-lg);overflow:hidden;align-self:start;user-select:none}
 .preview video,.preview canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .preview video{transform:scaleX(-1)}
 .preview.clickable{cursor:pointer}
@@ -75,9 +75,10 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .cam-msg .btn:hover{background:rgba(255,255,255,.12)!important}
 
 .strip{grid-area:strip;list-style:none;margin:0;padding:10px 10px 34px;background:var(--frame,#fff);transition:background .15s;display:grid;gap:8px;align-content:start;align-self:start;border:1px solid var(--line)}
-.slot{aspect-ratio:4/3;background:var(--surface-muted);overflow:hidden;display:grid;place-items:center;font-weight:600;font-size:14px;color:var(--muted);outline:0 solid var(--strong)}
+.slot{aspect-ratio:var(--cell,4/3);background:var(--surface-muted);overflow:hidden;display:grid;place-items:center;font-weight:600;font-size:14px;color:var(--muted);outline:0 solid var(--strong)}
 .slot canvas,.slot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .slot video{transform:scaleX(-1)}
+@media (min-width:721px) and (min-height:541px){.strip[data-layout="grid"]{grid-template-columns:1fr 1fr}}
 .slot.next{outline-width:2px;color:var(--strong)}
 
 .controls{grid-area:controls;display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end}
@@ -91,8 +92,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .swatches button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--strong)}
 .swatches button[aria-pressed="true"]::before{content:"✓"}
 /* 결과 화면 */
-#result{width:100%;max-width:820px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:32px;align-items:start}
-.sheet-wrap{position:relative;width:min(300px,calc((100dvh - 90px)*880/2632));box-shadow:var(--shadow-overlay);line-height:0}
+#result{width:100%;max-width:980px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:32px;align-items:start}
+.sheet-wrap{position:relative;width:min(var(--sheet-max,300px),calc((100dvh - 90px)*var(--sheet-ar,.334)));box-shadow:var(--shadow-overlay);line-height:0}
 .sheet-wrap canvas{width:100%;height:auto;display:block}
 .retake{position:absolute;border:0;background:transparent;padding:0;display:flex;align-items:flex-end;justify-content:flex-end}
 .retake span{background:rgba(22,22,22,.76);color:#fff;font-size:12px;font-weight:600;line-height:1;padding:7px 10px;border-radius:9999px;margin:6px}
@@ -118,7 +119,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   .action{margin-left:0;flex-basis:100%;order:-1;justify-content:space-between}
   #main{flex:1;min-height:60px}
   #result{grid-template-columns:1fr;justify-items:center;gap:20px}
-  .sheet-wrap{width:min(78vw,300px)}
+  .sheet-wrap{width:min(86vw,var(--sheet-max,300px))}
   .side{align-items:stretch;width:100%;max-width:420px}
   .side .row .btn{flex:1}
   .side h2{font-size:20px;line-height:28px}
@@ -135,7 +136,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   #main{flex:1;min-height:48px}
   .hint{display:none}
   #result{grid-template-columns:auto minmax(0,1fr);max-width:none;justify-items:start}
-  .sheet-wrap{width:calc((100dvh - 20px)*880/2632);min-width:110px}
+  .sheet-wrap{width:calc((100dvh - 20px)*var(--sheet-ar,.334));min-width:110px}
+  .preview{max-width:calc((100dvh - 20px)*var(--cell,1.3333))}
 }
 </style>
 </head>
@@ -168,7 +170,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       </div>
     </div>
 
-    <ol class="strip" id="strip" aria-label="네컷 프레임">
+    <ol class="strip" id="strip" data-layout="strip" aria-label="네컷 프레임">
       <li class="slot tint">1<canvas class="fx" width="240" height="180" hidden></canvas></li>
       <li class="slot tint">2<canvas class="fx" width="240" height="180" hidden></canvas></li>
       <li class="slot tint">3<canvas class="fx" width="240" height="180" hidden></canvas></li>
@@ -197,6 +199,13 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
           <button type="button" data-filter-btn="original">원본</button>
           <button type="button" data-filter-btn="bright">화사</button>
           <button type="button" data-filter-btn="mono">흑백</button>
+        </div>
+      </div>
+      <div class="group">
+        <span>프레임 모양</span>
+        <div class="seg" role="group" aria-label="프레임 모양">
+          <button type="button" data-layout="strip">세로 네컷</button>
+          <button type="button" data-layout="grid">2×2 필름</button>
         </div>
       </div>
       <div class="group">
@@ -235,6 +244,13 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
         </div>
       </div>
       <div class="group">
+        <span>프레임 모양</span>
+        <div class="seg" role="group" aria-label="프레임 모양">
+          <button type="button" data-layout="strip">세로 네컷</button>
+          <button type="button" data-layout="grid">2×2 필름</button>
+        </div>
+      </div>
+      <div class="group">
         <span>프레임 색</span>
         <div class="swatches" role="group" aria-label="프레임 색">
           <button type="button" data-frame="white" style="--c:#FFFFFF" aria-label="흰색"></button>
@@ -258,15 +274,25 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const CW = 800, CH = 600, M = 40, G = 24, FOOT = 120, SW = CW + 2 * M, SH = M + 4 * CH + 3 * G + FOOT;
+  // 프레임 모양: 세로 네컷(가로 사진 4장) / 2×2 필름(세로 사진 4장)
+  const LAYOUTS = { strip: { ar: 4 / 3, cw: 800, ch: 600, max: 300 }, grid: { ar: 4 / 5, cw: 640, ch: 800, max: 460 } };
+  function geo() {
+    if (S.layout === 'grid') {
+      const cw = 640, ch = 800, m = 36, g = 24, top = 96, mid = 44, foot = 96;
+      return { W: 2 * cw + 2 * m + g, H: top + 2 * ch + mid + foot, m, top, mid, foot,
+        cells: [0, 1, 2, 3].map(i => ({ x: m + (i % 2) * (cw + g), y: top + (i >> 1) * (ch + mid), w: cw, h: ch })) };
+    }
+    const cw = 800, ch = 600, m = 40, g = 24, foot = 120;
+    return { W: cw + 2 * m, H: m + 4 * ch + 3 * g + foot, m, foot, cells: [0, 1, 2, 3].map(i => ({ x: m, y: m + i * (ch + g), w: cw, h: ch })) };
+  }
   // CSS 필터와 같은 값. tint = [r,g,b,alpha] 오버레이
   const FILTERS = {
     original: {},
-    bright: { b: 1.1, s: 1.15, c: 0.95, tint: [255, 186, 140, 0.07] },
+    bright: { b: 1.13, s: 1.05, c: 0.95, tint: [255, 240, 246, 0.1] },
     mono: { s: 0, c: 1.1 }
   };
   const FRAMES = { white: ['#FFFFFF', '#222222'], black: ['#222222', '#FFFFFF'], pink: ['#FF8EA2', '#222222'], coral: ['#F7A093', '#222222'], gold: ['#DBA563', '#222222'], blue: ['#6E8CB1', '#222222'] };
-  const S = { frame: 'white', mode: 'timer', secs: 5, filter: 'original', photos: [null, null, null, null], retake: null,
+  const S = { layout: 'strip', frame: 'white', mode: 'timer', secs: 5, filter: 'original', photos: [null, null, null, null], retake: null,
     phase: 'idle', remaining: 0, timer: null, stream: null, saved: true, shotAt: null, audio: null, confirmRestart: false };
 
   const video = $('video'), still = $('still'), preview = $('preview'), sheet = $('sheet');
@@ -324,14 +350,17 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   }
 
   /* ---------- 촬영 ---------- */
-  function cropTo43(src, sw0, sh0, mirror) {
-    const c = document.createElement('canvas'); c.width = CW; c.height = CH;
-    const x = c.getContext('2d');
-    let sw = sw0, sh = sh0;
-    if (sw0 / sh0 > 4 / 3) sw = sh0 * 4 / 3; else sh = sw0 * 3 / 4;
-    if (mirror) { x.translate(CW, 0); x.scale(-1, 1); }
-    x.drawImage(src, (sw0 - sw) / 2, (sh0 - sh) / 2, sw, sh, 0, 0, CW, CH);
+  // 찍는 순간의 화면 전체를 보관하고, 프레임 모양에 맞춰 그릴 때 가운데를 잘라 쓴다
+  function grabFrame() {
+    const vw = video.videoWidth, vh = video.videoHeight, k = Math.min(1, 1600 / Math.max(vw, vh));
+    const c = document.createElement('canvas'); c.width = Math.round(vw * k); c.height = Math.round(vh * k);
+    const x = c.getContext('2d'); x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(video, 0, 0, c.width, c.height);
     return c;
+  }
+  function drawCover(x, src, dx, dy, dw, dh) {
+    let sw = src.width, sh = src.height;
+    if (sw / sh > dw / dh) sw = sh * dw / dh; else sh = sw * dh / dw;
+    x.drawImage(src, (src.width - sw) / 2, (src.height - sh) / 2, sw, sh, dx, dy, dw, dh);
   }
   function stopTimer() { clearTimeout(S.timer); S.timer = null; }
   function startCountdown() { S.phase = 'counting'; S.remaining = S.secs; tick(); }
@@ -346,14 +375,14 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   function capture() {
     const i = target();
     if (i < 0 || !video.videoWidth) { S.phase = 'idle'; return render(); }
-    place(i, cropTo43(video, video.videoWidth, video.videoHeight, true));
+    place(i, grabFrame());
   }
   function place(i, c) {
     S.photos[i] = c; S.saved = false; S.shotAt = new Date(); S.retake = null;
     const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
     beep(990, 0.14);
     drawSlot(i);
-    still.getContext('2d').drawImage(c, 0, 0); still.hidden = false;
+    const L = LAYOUTS[S.layout]; still.width = L.cw; still.height = L.ch; drawCover(still.getContext('2d'), c, 0, 0, L.cw, L.ch); still.hidden = false;
     const full = S.photos.every(Boolean);
     S.phase = 'review'; render();
     stopTimer();
@@ -367,7 +396,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   }
   function drawSlot(i) {
     const cv = slots[i].querySelector('canvas');
-    if (S.photos[i]) { cv.getContext('2d').drawImage(S.photos[i], 0, 0, cv.width, cv.height); cv.hidden = false; }
+    if (S.photos[i]) { cv.width = 240; cv.height = Math.round(240 / LAYOUTS[S.layout].ar); drawCover(cv.getContext('2d'), S.photos[i], 0, 0, cv.width, cv.height); cv.hidden = false; }
     else cv.hidden = true;
   }
   function onMain() {
@@ -383,6 +412,12 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   function render() {
     const i = target(), busy = S.phase === 'counting' || S.phase === 'review', noCam = !S.stream;
     document.body.dataset.filter = S.filter;
+    const gg = geo(), LL = LAYOUTS[S.layout];
+    document.body.style.setProperty('--cell', LL.ar);
+    document.body.style.setProperty('--sheet-ar', gg.W / gg.H);
+    document.body.style.setProperty('--sheet-max', LL.max + 'px');
+    $('strip').dataset.layout = S.layout;
+    document.querySelectorAll('[data-layout]:not(ol)').forEach(b => { b.setAttribute('aria-pressed', b.dataset.layout === S.layout); b.disabled = busy; });
     document.body.style.setProperty('--frame', FRAMES[S.frame][0]);
     document.querySelectorAll('[data-frame]').forEach(b => b.setAttribute('aria-pressed', b.dataset.frame === S.frame));
     document.querySelectorAll('[data-filter-btn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.filterBtn === S.filter));
@@ -431,20 +466,33 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     }
   }
   function compose() {
-    const x = sheet.getContext('2d', { willReadFrequently: true }), f = FILTERS[S.filter];
-    x.fillStyle = FRAMES[S.frame][0]; x.fillRect(0, 0, SW, SH);
-    S.photos.forEach((p, i) => {
-      if (!p) return;
-      const y = M + i * (CH + G);
-      x.drawImage(p, M, y);
-      if (S.filter !== 'original') { const d = x.getImageData(M, y, CW, CH); applyFilter(d.data, f); x.putImageData(d, M, y); }
+    const g = geo(), x = sheet.getContext('2d', { willReadFrequently: true }), f = FILTERS[S.filter], bg = FRAMES[S.frame][0], fg = FRAMES[S.frame][1];
+    sheet.width = g.W; sheet.height = g.H;
+    x.fillStyle = bg; x.fillRect(0, 0, g.W, g.H);
+    g.cells.forEach((c, i) => {
+      const p = S.photos[i]; if (!p) return;
+      drawCover(x, p, c.x, c.y, c.w, c.h);
+      if (S.filter !== 'original') { const d = x.getImageData(c.x, c.y, c.w, c.h); applyFilter(d.data, f); x.putImageData(d, c.x, c.y); }
     });
-    const d = S.shotAt || new Date();
-    x.fillStyle = FRAMES[S.frame][1]; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.font = '700 44px "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
-    x.fillText('네컷사진', SW / 2, SH - FOOT + 38);
-    x.font = '500 28px "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
-    x.fillText(d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()), SW / 2, SH - FOOT + 86);
+    const d = S.shotAt || new Date(), date = d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate());
+    const F = ' "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+    x.fillStyle = fg; x.textBaseline = 'middle';
+    if (S.layout === 'grid') {
+      // 필름 밀착 인화 느낌: 컷 번호와 삼각 표시, 서비스 이름, 날짜
+      const mark = (tx, ty, n) => { x.beginPath(); x.moveTo(tx, ty - 8); x.lineTo(tx + 15, ty); x.lineTo(tx, ty + 8); x.fill(); x.fillText(n, tx + 24, ty + 1); };
+      x.textAlign = 'left'; x.font = '700 20px' + F;
+      const c0 = g.cells[0].x, c1 = g.cells[1].x, ym = g.top + g.cells[0].h + g.mid / 2, yb = g.H - g.foot / 2;
+      mark(c0, g.top / 2, '01'); mark(c1, g.top / 2, '02'); mark(c0, ym, '03'); mark(c1, ym, '04');
+      x.fillText('FOUR CUT FILM', c0, yb);
+      x.textAlign = 'center'; x.fillText(date, g.W / 2, yb);
+      x.textAlign = 'right'; x.fillText('4 / 4', g.W - g.m, yb);
+      x.font = '700 46px' + F; x.fillText('네컷사진', g.W - g.m, g.top / 2);
+    } else {
+      x.textAlign = 'center';
+      x.font = '700 44px' + F; x.fillText('네컷사진', g.W / 2, g.H - g.foot + 38);
+      x.font = '500 28px' + F; x.fillText(date, g.W / 2, g.H - g.foot + 86);
+    }
+    g.cells.forEach((c, i) => { retakes[i].style.cssText = 'left:' + (c.x / g.W * 100) + '%;width:' + (c.w / g.W * 100) + '%;top:' + (c.y / g.H * 100) + '%;height:' + (c.h / g.H * 100) + '%'; });
   }
   function showResult() {
     stopTimer(); S.phase = 'idle'; S.retake = null; S.confirmRestart = false;
@@ -459,11 +507,11 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   const toBlob = () => new Promise(res => sheet.toBlob(res, 'image/png'));
 
   // 칸별 다시 찍기 버튼을 완성본 위에 얹는다
+  const retakes = [];
   for (let i = 0; i < 4; i++) {
-    const b = document.createElement('button');
+    const b = document.createElement('button'); retakes.push(b);
     b.type = 'button'; b.className = 'retake'; b.setAttribute('aria-label', (i + 1) + '번 컷 다시 찍기');
     b.innerHTML = '<span>다시 찍기</span>';
-    b.style.cssText = 'left:' + (M / SW * 100) + '%;width:' + (CW / SW * 100) + '%;top:' + ((M + i * (CH + G)) / SH * 100) + '%;height:' + (CH / SH * 100) + '%';
     b.addEventListener('click', () => { S.retake = i; still.hidden = true; show('shoot'); render(); if (!S.stream) startCamera(); });
     $('sheetWrap').appendChild(b);
   }
@@ -483,6 +531,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   });
   document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { stopTimer(); S.phase = 'idle'; S.mode = b.dataset.mode; render(); }));
   document.querySelectorAll('[data-secs]').forEach(b => b.addEventListener('click', () => { stopTimer(); S.phase = 'idle'; S.secs = +b.dataset.secs; render(); }));
+  document.querySelectorAll('[data-layout]:not(ol)').forEach(b => b.addEventListener('click', () => { S.layout = b.dataset.layout; still.hidden = true; render(); slots.forEach((_, i) => drawSlot(i)); if (!$('result').hidden) compose(); }));
   document.querySelectorAll('[data-frame]').forEach(b => b.addEventListener('click', () => { S.frame = b.dataset.frame; render(); if (!$('result').hidden) compose(); }));
   document.querySelectorAll('[data-filter-btn]').forEach(b => b.addEventListener('click', () => { S.filter = b.dataset.filterBtn; render(); if (!$('result').hidden) compose(); }));
   $('save').addEventListener('click', async () => {
