@@ -144,9 +144,59 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   .sheet-wrap{width:calc((100dvh - 20px)*var(--sheet-ar,.334));min-width:110px}
   .preview{max-width:calc((100dvh - 20px)*var(--cell,1.3333))}
 }
+
+/* ===== 메탈 배경 + 글래스 UI ===== */
+:root{--ink:#14161b;--muted:#3d424d;--text-muted:#676c78;--strong:#8f2346;--focus:#1f4fa8;
+  --glass:linear-gradient(180deg,rgba(255,255,255,.66),rgba(255,255,255,.36));
+  --glass-edge:rgba(255,255,255,.82);
+  --glass-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.3),0 14px 36px rgba(18,20,28,.22)}
+body{background:#c3c7cf}
+#metal{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
+.wrap{position:relative}
+.brand{text-shadow:0 1px 0 rgba(255,255,255,.6)}
+#start > div:first-child,.controls,.side{background:var(--glass);border:1px solid var(--glass-edge);border-radius:28px;box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
+#start > div:first-child{padding:clamp(24px,5vw,44px)}
+.controls{padding:20px}
+.side{padding:24px}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#start > div:first-child,.controls,.side{background:rgba(255,255,255,.82)}}
+.btn{border-radius:18px;border:1px solid rgba(255,255,255,.95);background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.5));
+  box-shadow:inset 0 1px 0 #fff,inset 0 -8px 14px rgba(110,120,145,.14),0 6px 16px rgba(18,20,28,.16);transition:filter .15s,transform .1s}
+.btn.primary{border-color:rgba(255,255,255,.85);color:#2a0d16;
+  background:linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.08) 46%,rgba(255,255,255,0) 100%),linear-gradient(180deg,#ffb7c5,#ff7d97);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -10px 16px rgba(190,40,85,.28),0 10px 24px rgba(226,74,116,.38)}
+@media (hover:hover){
+  .btn.primary:hover:not(:disabled){background:linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.08) 46%,rgba(255,255,255,0) 100%),linear-gradient(180deg,#ffb7c5,#ff7d97);border-color:rgba(255,255,255,.85);filter:brightness(1.05)}
+  .btn:not(.primary):hover:not(:disabled){background:linear-gradient(180deg,#fff,rgba(255,255,255,.66))}
+}
+.btn.primary:active:not(:disabled){background:linear-gradient(180deg,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 46%),linear-gradient(180deg,#ffa9ba,#f56f8b);border-color:rgba(255,255,255,.85);transform:translateY(1px)}
+.btn:disabled{background:rgba(255,255,255,.4);border-color:rgba(255,255,255,.6);color:var(--text-muted);box-shadow:none}
+.seg button{border-radius:14px;border:1px solid rgba(255,255,255,.95);background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.46));
+  box-shadow:inset 0 1px 0 #fff,inset 0 -6px 10px rgba(110,120,145,.12),0 3px 10px rgba(18,20,28,.12)}
+.seg button[aria-pressed="true"]{background:linear-gradient(180deg,rgba(255,255,255,.7) 0%,rgba(255,255,255,.1) 50%),linear-gradient(180deg,#ffd9e0,#ffb3c2);border-color:#fff;color:var(--strong);
+  box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1.5px rgba(165,45,78,.55),0 4px 12px rgba(226,74,116,.28)}
+.seg button:disabled{opacity:.6}
+.input{border-radius:14px;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.72);box-shadow:inset 0 2px 6px rgba(18,20,28,.1),inset 0 -1px 0 #fff}
+.swatches button{border:1px solid rgba(255,255,255,.95);background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.8),rgba(255,255,255,0) 46%),var(--c);
+  box-shadow:inset 0 -5px 8px rgba(18,20,28,.14),0 3px 8px rgba(18,20,28,.18)}
+.swatches button[aria-pressed="true"]{box-shadow:inset 0 -5px 8px rgba(18,20,28,.14),0 0 0 2px rgba(255,255,255,.9),0 0 0 4px var(--strong)}
+.preview{border-radius:28px;border:1px solid rgba(255,255,255,.8);box-shadow:0 18px 44px rgba(18,20,28,.34),inset 0 0 0 1px rgba(255,255,255,.12)}
+.badge{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.zoom{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.55);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 16px rgba(0,0,0,.25)}
+.zoom button{text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.zoom button[aria-pressed="true"]{background:linear-gradient(180deg,#fff,rgba(255,255,255,.78));box-shadow:inset 0 -4px 8px rgba(110,120,145,.2),0 2px 6px rgba(0,0,0,.25);text-shadow:none}
+.strip{border:1px solid rgba(255,255,255,.85);box-shadow:0 12px 30px rgba(18,20,28,.24)}
+.slot{background:rgba(120,126,140,.22)}
+.sheet-wrap{box-shadow:0 20px 48px rgba(18,20,28,.36)}
+.demo{border:0;box-shadow:0 18px 40px rgba(18,20,28,.3)}
+.retake span{background:rgba(255,255,255,.26);border:1px solid rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.group > span,.group > label,.hint,.side p,#start .fine{color:var(--muted)}
+@media (max-width:720px){.controls{padding:16px;border-radius:24px}.side{padding:20px;border-radius:24px}}
+@media (orientation:landscape) and (max-height:540px){.controls{padding:12px;border-radius:20px}}
 </style>
 </head>
 <body data-filter="original">
+<canvas id="metal" aria-hidden="true"></canvas>
 <div class="wrap">
   <p class="brand" id="brand"><svg width="18" height="26" viewBox="0 0 18 26" aria-hidden="true"><rect x=".5" y=".5" width="17" height="25" rx="3" fill="#fff" stroke="#222"/><rect x="3" y="3" width="12" height="4" rx="1" fill="#FF8EA2"/><rect x="3" y="8.3" width="12" height="4" rx="1" fill="#DBA563"/><rect x="3" y="13.6" width="12" height="4" rx="1" fill="#6E8CB1"/><rect x="3" y="18.9" width="12" height="4" rx="1" fill="#F7A093"/></svg>네컷사진</p>
 
@@ -628,6 +678,30 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   window.addEventListener('beforeunload', e => { if (!S.saved && S.photos.some(Boolean)) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* ---------- 메탈 배경: 물결치는 표면의 반사를 한 번만 계산해 그린다 ---------- */
+  (function metal() {
+    const c = $('metal'), w = 300, h = Math.max(160, Math.min(660, Math.round(w * innerHeight / innerWidth)));
+    c.width = w; c.height = h;
+    const x = c.getContext('2d'), img = x.createImageData(w, h), d = img.data;
+    const H = (px, py) => {
+      const u = px / w * 3.2, v = py / w * 3.2;
+      const a = u + 0.62 * Math.sin(v * 1.3 + 1.7) + 0.24 * Math.sin(v * 3.1 + u * 1.2);
+      const b = v + 0.58 * Math.sin(u * 1.1 + 0.4) + 0.26 * Math.sin(u * 2.7 - v * 1.5);
+      return Math.sin(a * 2.1 + b * 1.3) + 0.6 * Math.sin(b * 2.6 - a * 1.1 + 2) + 0.32 * Math.sin((a + b) * 3.7);
+    };
+    // 반사 색: 어두운 강철 → 은색 → 흰 하이라이트 → 분홍 진주빛 → 푸른 은색
+    const stops = [[0, 92, 98, 112], [0.2, 150, 156, 170], [0.42, 214, 218, 226], [0.55, 255, 255, 255], [0.66, 244, 216, 224], [0.82, 178, 188, 206], [1, 120, 128, 146]];
+    const ramp = t => { let i = 1; while (i < stops.length - 1 && t > stops[i][0]) i++; const p = stops[i - 1], q = stops[i], k = (t - p[0]) / (q[0] - p[0]); return [p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k, p[3] + (q[3] - p[3]) * k]; };
+    for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+      const h0 = H(px, py), nx = (H(px + 1, py) - h0) * 26, ny = (H(px, py + 1) - h0) * 26;
+      let t = 0.5 + 0.5 * Math.sin(nx * 2.1 + ny * 1.6 + h0 * 0.9 + 0.6);
+      t = t * t * (3 - 2 * t);
+      const col = ramp(t), o = (py * w + px) * 4, lift = 0.22;
+      d[o] = col[0] + (255 - col[0]) * lift; d[o + 1] = col[1] + (255 - col[1]) * lift; d[o + 2] = col[2] + (255 - col[2]) * lift; d[o + 3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+  })();
 
   render();
   paint();
