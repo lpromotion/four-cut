@@ -302,7 +302,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       return { W: 2 * cw + 2 * m + g, H: top + 2 * ch + mid + foot, m, top, mid, foot,
         cells: [0, 1, 2, 3].map(i => ({ x: m + (i % 2) * (cw + g), y: top + (i >> 1) * (ch + mid), w: cw, h: ch })) };
     }
-    const cw = 800, ch = 600, m = 40, g = 24, foot = 120;
+    const cw = 800, ch = 600, m = 40, g = 24, foot = 320;
     return { W: cw + 2 * m, H: m + 4 * ch + 3 * g + foot, m, foot, cells: [0, 1, 2, 3].map(i => ({ x: m, y: m + i * (ch + g), w: cw, h: ch })) };
   }
   // CSS 필터와 같은 값. tint = [r,g,b,alpha] 오버레이
@@ -545,8 +545,14 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       if (cap) { fit(cap, 46, g.cells[1].w - 110); x.fillText(cap, g.W - g.m, g.top / 2); }
     } else {
       x.textAlign = 'center';
-      if (cap) { fit(cap, 44, g.W - 2 * g.m); x.fillText(cap, g.W / 2, g.H - g.foot + 38); }
-      x.font = '500 28px' + F; x.fillText(date, g.W / 2, g.H - g.foot + 86);
+      // 긴 하단 여백: 작은 심볼 → 문구 → 날짜를 가운데에 세로로 쌓는다
+      const y0 = g.H - g.foot, cx = g.W / 2, sw = 46, sh = 66, sx = cx - sw / 2, sy = y0 + 44;
+      x.strokeStyle = fg; x.lineWidth = 3; x.beginPath();
+      if (x.roundRect) x.roundRect(sx, sy, sw, sh, 8); else x.rect(sx, sy, sw, sh);
+      x.stroke();
+      for (let k = 0; k < 4; k++) x.fillRect(sx + 8, sy + 8 + k * 13.5, sw - 16, 9);
+      if (cap) { fit(cap, 56, g.W - 2 * g.m); x.fillText(cap, cx, y0 + 172); }
+      x.font = '500 28px' + F; x.fillText(date, cx, y0 + (cap ? 236 : 172));
     }
     g.cells.forEach((c, i) => { retakes[i].style.cssText = 'left:' + (c.x / g.W * 100) + '%;width:' + (c.w / g.W * 100) + '%;top:' + (c.y / g.H * 100) + '%;height:' + (c.h / g.H * 100) + '%'; });
   }
