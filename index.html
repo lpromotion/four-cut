@@ -260,7 +260,7 @@ body{background:#6f7684}
 @media (max-width:720px){.hero{border-radius:36px}.controls,.side{border-radius:28px}.seg button{padding:0 6px}.gstrip{margin-top:-56px}}
 @media (orientation:landscape) and (max-height:540px){.seg button{min-height:36px}.controls{border-radius:24px}}
 
-/* ===== 3차 개편(피그마 시안): 밝은 회색 배경, 큰 검정 제목, 크롬 오브젝트, 검정 캡슐 버튼 ===== */
+/* ===== 3차 개편(피그마 시안): 밝은 회색 배경, 큰 검정 제목, 검정 캡슐 버튼 ===== */
 :root{--ink:#0B0B0C;--muted:#4A4B50;--text-muted:#7A7C83;--strong:#0B0B0C;--focus:#1f4fa8;
   --lg-fill:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.4))}
 body{background:#DDDDE0;color:var(--ink)}
@@ -275,7 +275,6 @@ body{background:#DDDDE0;color:var(--ink)}
 #start{display:flex;flex-direction:column;justify-content:space-between;gap:40px;flex:1;width:100%;max-width:1200px;padding:0;place-items:stretch}
 #start > div.hero:first-child{position:relative;max-width:none;width:100%;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:0;border-radius:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 #start h1.display{margin:0;font-size:clamp(80px,12.5vw,150px);line-height:1;font-weight:900;letter-spacing:-.045em;color:var(--ink);word-break:keep-all;white-space:nowrap;text-wrap:nowrap}
-.blob{position:absolute;z-index:1;left:clamp(180px,36%,470px);top:clamp(24px,5vw,64px);width:clamp(250px,42vw,560px);height:auto;pointer-events:none;user-select:none;filter:drop-shadow(0 30px 34px rgba(11,11,12,.26))}
 #start .lede{position:relative;z-index:2;margin:28px 0 0;max-width:340px;font-size:18px;line-height:28px;font-weight:500;color:var(--ink)}
 #start .btn{position:relative;z-index:2;margin-top:28px;width:auto;max-width:none;min-height:56px;padding:0 28px;font-size:16px}
 #start .fine{margin:0;font-size:12px;line-height:18px;font-weight:500;color:var(--text-muted);max-width:none}
@@ -302,14 +301,13 @@ body{background:#DDDDE0;color:var(--ink)}
 .group > span,.group > label{color:var(--muted);opacity:1}
 @media (max-width:720px){
   .wrap{padding:16px 16px 24px}
-  .blob{left:36%;top:34px;width:250px}
-  #start .lede{margin-top:118px;max-width:none}
+  #start .lede{max-width:none}
   #start .btn{width:100%;min-height:60px}
   #start{gap:28px}
 }
 @media (orientation:landscape) and (max-height:540px){
   .wrap{padding:10px 16px}.nav{display:none}
-  #start h1.display{font-size:72px}.blob{width:230px;top:10px;left:auto;right:0}
+  #start h1.display{font-size:72px}
   #start .lede{margin-top:12px}#start .btn{margin-top:14px;min-height:48px}
 }
 </style>
@@ -319,14 +317,12 @@ body{background:#DDDDE0;color:var(--ink)}
 <div class="wrap">
   <header class="nav" id="nav">
     <span class="logo"><i aria-hidden="true"></i>네컷사진</span>
-    <button class="btn ghost" id="navGo" type="button">촬영 시작</button>
   </header>
 
   <!-- 시작 -->
   <section id="start">
     <div class="hero">
       <h1 class="display">네컷사진</h1>
-      <img class="blob" src="chrome-blob.png" alt="" width="1068" height="619">
       <p class="lede">오늘의 순간을 네 컷으로 남겨보세요.</p>
       <button class="btn primary" id="go" type="button">촬영 시작하기 <span aria-hidden="true">›</span></button>
     </div>
@@ -671,7 +667,6 @@ body{background:#DDDDE0;color:var(--ink)}
   }
   function show(id) {
     ['start', 'shoot', 'result'].forEach(s => $(s).hidden = s !== id);
-    $('navGo').hidden = id !== 'start';
     window.scrollTo(0, 0);
   }
 
@@ -748,7 +743,6 @@ body{background:#DDDDE0;color:var(--ink)}
   }
 
   /* ---------- 이벤트 ---------- */
-  $('navGo').addEventListener('click', () => $('go').click());
   $('go').addEventListener('click', () => { ensureAudio(); show('shoot'); render(); startCamera(); });
   $('retry').addEventListener('click', startCamera);
   $('main').addEventListener('click', onMain);
